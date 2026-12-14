@@ -3,7 +3,7 @@ import 'server-only';
 import Stripe from 'stripe';
 import { buildPayPalOrderPayload, buildPayPalRequestId, buildStripeCheckoutParams, paypalApiBase } from './payment-providers';
 
-type CheckoutOrder = { id: string; orderNumber: string; email: string; total: number; currency: string };
+import type { CheckoutOrder } from './payment-providers';
 type CheckoutUrls = { success: string; cancel: string; paypalReturn: string };
 type StripeConfig = { environment: 'test' | 'live'; secretKey: string; webhookSecret: string };
 type PayPalConfig = { clientId: string; clientSecret: string; webhookId: string; environment: 'sandbox' | 'live' };

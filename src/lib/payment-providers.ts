@@ -2,7 +2,13 @@ import { PaymentMethod, toMinorUnits } from './payments';
 import { isConfiguredValue } from './payment-configuration';
 
 type Environment = Record<string, string | undefined>;
-type CheckoutOrder = { id: string; orderNumber: string; email: string; total: number; currency: string };
+export type CheckoutOrder = {
+  id: string; orderNumber: string; email: string; total: number; currency: string;
+  items?: Array<{ product_name: string; quantity: number; unit_price: number | string }>;
+  shipping?: number;
+  tax?: number;
+  lang?: 'es' | 'en';
+};
 type CheckoutUrls = { success: string; cancel: string; paypalReturn: string };
 
 export function buildPayPalRequestId(orderId: string) {
@@ -45,7 +51,34 @@ export function assertProviderConfigured(method: PaymentMethod, env: Environment
   } as const;
 }
 
+// Only use the order snapshot stored by Supabase. Never forward personal notes or client prices.
+function receiptLines(order: CheckoutOrder, title: string) {
+  const total = toMinorUnits(order.total);
+  const line = (name: string, quantity: number, unit_amount: number) => ({
+    quantity,
+    price_data: { currency: order.currency.toLowerCase(), unit_amount, product_data: { name } },
+  });
+  const fallback = [line(title, 1, total)];
+  if (!Array.isArray(order.items) || !order.items.length) return fallback;
+  const lines = [];
+  for (const item of order.items) {
+    const price = Number(item.unit_price);
+    if (!item.product_name?.trim() || !Number.isSafeInteger(item.quantity) || item.quantity < 1 ||
+        !Number.isFinite(price) || price <= 0) return fallback;
+    const name = item.product_name.trim().replace(/\s+/g, ' ');
+    lines.push(line(lines.length ? name : title + ' · ' + name, item.quantity, toMinorUnits(price)));
+  }
+  if (order.shipping && order.shipping > 0)
+    lines.push(line(order.lang === 'en' ? 'USPS shipping' : 'Envío USPS', 1, toMinorUnits(order.shipping)));
+  if (order.tax && order.tax > 0)
+    lines.push(line(order.lang === 'en' ? 'Tax' : 'Impuesto', 1, toMinorUnits(order.tax)));
+  // Never change the authorized total or exceed Checkout's 100-line limit.
+  const sum = lines.reduce((n, item) => n + item.quantity * item.price_data.unit_amount, 0);
+  return lines.length <= 100 && sum === total ? lines : fallback;
+}
+
 export function buildStripeCheckoutParams(order: CheckoutOrder, urls: CheckoutUrls) {
+  const title = `MY3D.PR — ${order.lang === 'en' ? 'Order' : 'Orden'} ${order.orderNumber}`;
   const successSeparator = urls.success.includes('?') ? '&' : '?';
   return {
     mode: 'payment' as const,
@@ -55,15 +88,12 @@ export function buildStripeCheckoutParams(order: CheckoutOrder, urls: CheckoutUr
     success_url: `${urls.success}${successSeparator}provider=stripe&checkout_id={CHECKOUT_SESSION_ID}`,
     cancel_url: urls.cancel,
     metadata: { order_id: order.id, order_number: order.orderNumber },
-    payment_intent_data: { metadata: { order_id: order.id, order_number: order.orderNumber } },
-    line_items: [{
-      quantity: 1,
-      price_data: {
-        currency: order.currency.toLowerCase(),
-        unit_amount: toMinorUnits(order.total),
-        product_data: { name: `MY3D.PR — Orden ${order.orderNumber}` },
-      },
-    }],
+    payment_intent_data: {
+      receipt_email: order.email,
+      description: title,
+      metadata: { order_id: order.id, order_number: order.orderNumber },
+    },
+    line_items: receiptLines(order, title),
   };
 }
 

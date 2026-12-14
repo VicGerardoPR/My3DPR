@@ -10,7 +10,7 @@ import {
   paymentDatabase,
   releaseOrderInventory,
 } from '@/lib/payment-db';
-import { assertProviderConfigured, shouldReleaseReservationAfterProviderFailure } from '@/lib/payment-providers';
+import { type CheckoutOrder, assertProviderConfigured, shouldReleaseReservationAfterProviderFailure } from '@/lib/payment-providers';
 import { canRecoverIdempotentOrder } from '@/lib/payment-workflow';
 import {
   createPayPalCheckout,
@@ -115,6 +115,7 @@ export async function POST(request: NextRequest) {
 
   const order = (Array.isArray(orderData) ? orderData[0] : orderData) as {
     id: string; order_number: string; guest_email: string; total_amount: number | string; currency: string;
+    items: CheckoutOrder['items']; shipping_cost: number | string; tax_amount: number | string;
     status: string; payment_status: string; provider_checkout_id?: string | null;
   };
   if (order.status !== 'AWAITING_PAYMENT' || order.payment_status !== 'PENDING') {
@@ -127,6 +128,10 @@ export async function POST(request: NextRequest) {
     id: order.id,
     orderNumber: order.order_number,
     email: order.guest_email,
+    items: order.items,
+    shipping: Number(order.shipping_cost),
+    tax: Number(order.tax_amount),
+    lang: parsed.data.lang,
     total: Number(order.total_amount),
     currency: order.currency,
   };

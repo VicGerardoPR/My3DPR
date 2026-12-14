@@ -38,7 +38,7 @@ export async function consumeCheckoutRateLimit(bucket: string, limit: number, wi
 
 export async function findOrderByIdempotencyKey(idempotencyKey: string) {
   const { data, error } = await paymentDatabase().from('orders')
-    .select('id,order_number,guest_email,total_amount,currency,status,payment_status,payment_method,provider_checkout_id')
+    .select('id,order_number,guest_email,total_amount,items,shipping_cost,tax_amount,currency,status,payment_status,payment_method,provider_checkout_id')
     .eq('idempotency_key', idempotencyKey)
     .single();
   if (error) return null;

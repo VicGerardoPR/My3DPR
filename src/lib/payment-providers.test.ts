@@ -94,3 +94,34 @@ describe('provider configuration and payloads', () => {
     expect(shouldReleaseReservationAfterProviderFailure('PAYPAL-OPEN', 'PAYPAL', false)).toBe(false);
   });
 });
+
+describe('MY3D.PR Stripe receipts', () => {
+  const item = { product_name: 'Marco', quantity: 1, unit_price: '7.99', custom_notes: 'private note' };
+  it('requests a single receipt for the checkout email with the order number, item and shipping', () => {
+    const params = buildStripeCheckoutParams({ ...order, total: 12.98, items: [item], shipping: 4.99 }, urls);
+    expect(params.payment_intent_data.receipt_email).toBe(params.customer_email);
+    expect(params.payment_intent_data.description).toContain(order.orderNumber);
+    expect(params.line_items.map(i => [i.price_data.product_data.name, i.quantity, i.price_data.unit_amount])).toEqual([
+      ['MY3D.PR — Orden MY3D-2026-ABC · Marco', 1, 799], ['Envío USPS', 1, 499],
+    ]);
+    expect(JSON.stringify(params)).not.toContain('private note');
+  });
+
+  it('includes quantities and tax without charging for free shipping', () => {
+    const params = buildStripeCheckoutParams({
+      ...order, items: [{ ...item, quantity: 7 }, item], total: 64.92, shipping: 0, tax: 1, lang: 'en',
+    }, urls);
+    expect(params.line_items.map(i => [i.quantity, i.price_data.unit_amount])).toEqual([[7,799],[1,799],[1,100]]);
+    expect(params.line_items[2].price_data.product_data.name).toBe('Tax');
+  });
+
+  it('preserves the server total for legacy, discounted and oversized receipts', () => {
+    for (const items of [[], [item], Array(101).fill({ ...item, unit_price: 0.01 })]) {
+      const total = items.length === 101 ? 1.01 : 6;
+      const params = buildStripeCheckoutParams({ ...order, total, items }, urls);
+      expect(params.line_items).toHaveLength(1);
+      expect(params.line_items[0].price_data.unit_amount).toBe(Math.round(total * 100));
+      expect(params.payment_intent_data.receipt_email).toBe(order.email);
+    }
+  });
+});
