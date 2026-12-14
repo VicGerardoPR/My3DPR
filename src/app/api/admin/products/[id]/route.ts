@@ -4,8 +4,8 @@ import { adminErrorResponse, getAdminDatabase, requireAdmin } from '@/lib/admin-
 import { productImageStoragePaths } from '@/lib/admin-product-deletion';
 
 const updateSchema = z.object({
-  name_es: z.string().trim().min(2).max(160).optional(),
-  name_en: z.string().trim().min(2).max(160).optional(),
+  name_es: z.string().trim().min(1).max(160).optional(),
+  name_en: z.string().trim().min(1).max(160).optional(),
   description_es: z.string().trim().max(5000).optional(),
   description_en: z.string().trim().max(5000).optional(),
   price: z.number().positive().max(1_000_000).optional(),

@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   });
   const { data: userData, error: userError } = await client.auth.getUser();
   if (userError || !userData.user?.email) return NextResponse.json({ authenticated: false, orders: [] }, { status: 401, headers: response.headers });
-  const { data, error } = await client.from('orders').select('order_number,status,payment_status,total_amount,currency,items,created_at,tracking_number,carrier').order('created_at', { ascending: false });
+  const { data, error } = await client.from('orders').select('order_number,status,payment_status,total_amount,currency,items,created_at,tracking_number,carrier').eq('payment_method','STRIPE').like('provider_checkout_id','cs\\_live\\_%').order('created_at', { ascending: false });
   if (error) return NextResponse.json({ error: 'No fue posible cargar el historial.' }, { status: 500, headers: response.headers });
   return NextResponse.json({ authenticated: true, email: userData.user.email, orders: (data || []).map((order) => publicOrderSchema.parse(order)) }, { headers: response.headers });
 }

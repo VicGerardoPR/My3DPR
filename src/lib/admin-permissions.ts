@@ -1,10 +1,10 @@
 export const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'CATALOG_MANAGER', 'QUOTE_MANAGER'] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
-export type AdminPermission = 'view_dashboard' | 'manage_products' | 'manage_quotes' | 'manage_admins';
+export type AdminPermission = 'manage_orders' | 'view_dashboard' | 'manage_products' | 'manage_quotes' | 'manage_admins';
 
 const ROLE_PERMISSIONS: Record<AdminRole, readonly AdminPermission[]> = {
-  SUPER_ADMIN: ['view_dashboard', 'manage_products', 'manage_quotes', 'manage_admins'],
-  ADMIN: ['view_dashboard', 'manage_products', 'manage_quotes'],
+  SUPER_ADMIN: ['manage_orders', 'view_dashboard', 'manage_products', 'manage_quotes', 'manage_admins'],
+  ADMIN: ['manage_orders', 'view_dashboard', 'manage_products', 'manage_quotes'],
   CATALOG_MANAGER: ['view_dashboard', 'manage_products'],
   QUOTE_MANAGER: ['view_dashboard', 'manage_quotes'],
 };

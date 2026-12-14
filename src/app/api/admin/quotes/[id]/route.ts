@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { adminErrorResponse, getAdminDatabase, requireAdmin } from '@/lib/admin-auth';
 
 const quoteUpdateSchema = z.object({
-  status: z.enum(['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_INFORMATION', 'QUOTED', 'APPROVED', 'REJECTED', 'PAID', 'IN_PRODUCTION', 'READY', 'SHIPPED', 'COMPLETED', 'CANCELLED']).optional(),
+  status: z.enum(['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_INFORMATION', 'QUOTED', 'APPROVED', 'REJECTED', 'CANCELLED']).optional(),
   budget: z.number().nonnegative().max(1_000_000).nullable().optional(),
   admin_notes: z.string().trim().max(5000).nullable().optional(),
 }).refine((value) => Object.keys(value).length > 0, 'No changes supplied');

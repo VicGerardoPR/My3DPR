@@ -20,7 +20,7 @@ function autoTranslateSpanishToEnglish(value: string) {
 function withGeneratedEnglish(value: ProductPayload): ProductPayload {
   const nameEn = autoTranslateSpanishToEnglish(value.name_es).slice(0, 160);
   const descriptionEn = value.description_es ? autoTranslateSpanishToEnglish(value.description_es) : '';
-  return { ...value, name_en: nameEn.length >= 2 ? nameEn : value.name_es, description_en: descriptionEn };
+  return { ...value, name_en: value.name_en?.trim() || nameEn || value.name_es, description_en: value.description_en?.trim() || descriptionEn };
 }
 
 function withGeneratedIdentifiers(value: ProductPayload): ProductPayload {

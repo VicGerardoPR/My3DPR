@@ -11,7 +11,7 @@ const productSchema = z.object({
   description_es: z.string().trim().min(1, 'Escribe la descripción del producto.').max(5000),
   description_en: z.string().trim().max(5000).optional().default(''),
   price: z.coerce.number().positive('El precio debe ser mayor que cero.').max(1_000_000),
-  cost_price: z.union([z.coerce.number().nonnegative().max(1_000_000), z.literal('')]).optional().catch(''),
+  cost_price: z.union([z.literal(''),z.coerce.number().nonnegative().max(1_000_000)]).default(''),
   stock: z.coerce.number().int().min(0).max(1_000_000).catch(0),
   material: z.string().trim().min(1).max(80).catch('PLA'),
   color: z.string().trim().min(1).max(100).catch('Estándar'),

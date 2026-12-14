@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canAdmin, type AdminPermission, type AdminRole } from './admin-permissions';
 
-const permissions: AdminPermission[] = ['view_dashboard', 'manage_products', 'manage_quotes', 'manage_admins'];
+const permissions: AdminPermission[] = ['manage_orders','view_dashboard', 'manage_products', 'manage_quotes', 'manage_admins'];
 
 describe('admin role permissions', () => {
   it('gives SuperAdmin every administrative permission', () => {
@@ -9,6 +9,7 @@ describe('admin role permissions', () => {
   });
 
   it('allows Admin to operate products and quotes but never manage admins', () => {
+    expect(canAdmin('ADMIN','manage_orders')).toBe(true);
     expect(canAdmin('ADMIN', 'view_dashboard')).toBe(true);
     expect(canAdmin('ADMIN', 'manage_products')).toBe(true);
     expect(canAdmin('ADMIN', 'manage_quotes')).toBe(true);
@@ -16,6 +17,8 @@ describe('admin role permissions', () => {
   });
 
   it('keeps specialist roles least-privileged', () => {
+    expect(canAdmin('CATALOG_MANAGER','manage_orders')).toBe(false);
+    expect(canAdmin('QUOTE_MANAGER','manage_orders')).toBe(false);
     expect(canAdmin('CATALOG_MANAGER', 'manage_products')).toBe(true);
     expect(canAdmin('CATALOG_MANAGER', 'manage_quotes')).toBe(false);
     expect(canAdmin('CATALOG_MANAGER', 'manage_admins')).toBe(false);

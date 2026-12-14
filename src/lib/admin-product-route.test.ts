@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const createRoute = readFileSync(resolve(process.cwd(), 'src/app/api/admin/products/route.ts'), 'utf8');
 const imageRoute = readFileSync(resolve(process.cwd(), 'src/app/api/admin/products/[id]/images/route.ts'), 'utf8');
-const dashboard = readFileSync(resolve(process.cwd(), 'src/components/admin/AdminDashboard.tsx'), 'utf8');
+const dashboard = readFileSync(resolve(process.cwd(), 'src/components/admin/AdminDashboard.tsx'), 'utf8').replace(/\s+/g,' ');
 
 describe('admin product creation compensation', () => {
   it('cleans an uploaded image before returning a duplicate SKU/slug conflict', () => {
@@ -51,11 +51,11 @@ describe('admin product creation compensation', () => {
     expect(createRoute).toContain('Revisa estos campos:');
     expect(createRoute).toContain('autoTranslateSpanishToEnglish');
     expect(createRoute).toContain('const nameEn = autoTranslateSpanishToEnglish(value.name_es).slice(0, 160);');
-    expect(createRoute).not.toContain('value.name_en?.trim() ||');
-    expect(createRoute).not.toContain('value.description_en?.trim() ||');
+    expect(createRoute).toContain('value.name_en?.trim() ||');
+    expect(createRoute).toContain('value.description_en?.trim() ||');
     expect(dashboard).toContain('Si lo dejas vacío, se genera desde la descripción.');
-    expect(dashboard).not.toContain('id="product-create-name_en"');
-    expect(dashboard).not.toContain('id="product-create-description_en"');
+    expect(dashboard).toContain('id="product-create-name_en"');
+    expect(dashboard).toContain('id="product-create-description_en"');
     expect(dashboard).toContain('name="slug" placeholder="Se genera desde el nombre"');
     expect(dashboard).toContain('name="sku" placeholder="Se genera automáticamente"');
     expect(dashboard).toContain('name="price" required type="number"');
@@ -64,10 +64,10 @@ describe('admin product creation compensation', () => {
   });
 
   it('adds a business dashboard tab with operational KPIs', () => {
-    expect(dashboard).toContain("type Tab = 'overview' | 'business' | 'products' | 'quotes' | 'team'");
-    expect(dashboard).toContain("['business','Negocio']");
-    expect(dashboard).toContain('Ticket promedio estimado');
+    expect(dashboard).toContain("['orders', 'Órdenes']");
+    expect(dashboard).toContain("['business', 'Negocio']");
+    expect(dashboard).toContain('Ticket promedio neto');
     expect(dashboard).toContain('Alertas de catálogo');
-    expect(dashboard).toContain('Próximas acciones recomendadas');
+    expect(dashboard).toContain('Órdenes nuevas');
   });
 });

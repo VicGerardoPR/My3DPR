@@ -1,4 +1,5 @@
 'use client';
+import {label} from '@/lib/order-label';
 
 import { FormEvent, use, useEffect, useState } from 'react';
 import { LogIn, LogOut, Mail, Package, UserPlus } from 'lucide-react';
@@ -82,9 +83,9 @@ export default function AccountPage({ params }: { params: Promise<{ lang: Locale
             <article key={order.order_number} className="rounded-3xl border border-brand-dark-border bg-brand-dark-card p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><h3 className="font-bold text-slate-100">{order.order_number}</h3><time className="text-xs text-slate-400">{new Date(order.created_at).toLocaleDateString(isEnglish ? 'en-US' : 'es-PR')}</time></div>
-                <div className="text-right"><span className="rounded-full bg-brand-cyan/15 px-3 py-1 text-xs font-bold text-brand-cyan">{order.status}</span><p className="mt-2 font-black text-slate-100">{new Intl.NumberFormat(isEnglish ? 'en-US' : 'es-PR', { style: 'currency', currency: order.currency }).format(order.total_amount)}</p></div>
+                <div className="text-right"><span className="rounded-full bg-brand-cyan/15 px-3 py-1 text-xs font-bold text-brand-cyan">{label(order.status,isEnglish)}</span><p className="mt-2 font-black text-slate-100">{new Intl.NumberFormat(isEnglish ? 'en-US' : 'es-PR', { style: 'currency', currency: order.currency }).format(order.total_amount)}</p></div>
               </div>
-              <p className="text-xs text-slate-400">{isEnglish ? 'Payment' : 'Pago'}: {order.payment_status}</p>
+              <p className="text-xs text-slate-400">{isEnglish ? 'Payment' : 'Pago'}: {label(order.payment_status,isEnglish)}</p>
               {order.tracking_number && <a className="text-xs font-bold text-brand-cyan hover:underline" href={`https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(order.tracking_number)}`} target="_blank" rel="noreferrer">{order.carrier || 'Tracking'}: {order.tracking_number}</a>}
             </article>
           ))}
