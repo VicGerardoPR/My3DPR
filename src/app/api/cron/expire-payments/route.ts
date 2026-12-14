@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { applyPaymentAction, claimExpiredPaymentOrders, releaseOrderInventory } from '@/lib/payment-db';
+import { applyPaymentAction, claimExpiredPaymentOrders, paymentDatabase, releaseOrderInventory } from '@/lib/payment-db';
+import { deliverOrderAlert } from '@/lib/order-alerts';
 import { assertProviderConfigured } from '@/lib/payment-providers';
 import {
   capturePayPalCheckout,
@@ -89,5 +90,16 @@ export async function GET(request: NextRequest) {
     if (orders.length < 50) break;
   }
 
-  return NextResponse.json(totals);
+  let alertsAccepted = 0;
+  if (process.env.VERCEL_ENV === 'production') {
+    const db = paymentDatabase();
+    while (Date.now() < deadline && alertsAccepted < 20) {
+      const result = await deliverOrderAlert(db, null);
+      if (result !== 'accepted') break;
+      alertsAccepted++;
+      // Space recovery requests to stay within the provider's per-second rate limit.
+      await new Promise(resolve => setTimeout(resolve, 600));
+    }
+  }
+  return NextResponse.json({ ...totals, alertsAccepted });
 }

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { createClient } from '@supabase/supabase-js';
+import { deliverOrderAlert } from './order-alerts';
 import { PaymentAction } from './payments';
 
 export function paymentDatabase() {
@@ -56,7 +57,11 @@ export async function applyPaymentAction(action: PaymentAction) {
       p_currency: action.currency,
     });
     if (error) throw new Error(`Could not complete payment: ${error.code}`);
-    return Array.isArray(data) ? data[0] : data;
+    const confirmed = Array.isArray(data) ? data[0] : data;
+    if (confirmed?.id && confirmed.payment_status === 'PAID' && action.checkoutId.startsWith('cs_live_')) {
+      await deliverOrderAlert(db, confirmed.id);
+    }
+    return confirmed;
   }
   if (action.action === 'CANCEL') {
     const { error } = await db.rpc('cancel_order_payment', { p_provider_checkout_id: action.checkoutId });

@@ -71,3 +71,37 @@ await assert.rejects(
   /permission denied/,
 );
 console.log('SQL checks passed');
+
+await db.exec('reset role');
+await db.exec(
+  fs.readFileSync(
+    'supabase/migrations/20261214020000_order_alerts.sql',
+    'utf8',
+  ),
+);
+const claim = async (id = 'null') =>
+  (await db.query('select * from claim_order_alert(' + id + ')')).rows;
+assert.equal((await claim()).length, 0);
+await db.exec(
+  "insert into orders(status,order_number,payment_method,payment_status,provider_payment_id,provider_checkout_id,paid_at) values('PAID','NEW','STRIPE','PAID','pi_x','cs_test_123',now())",
+);
+assert.equal((await claim()).length, 0);
+await db.exec(
+  "update orders set provider_checkout_id='cs_live_123',payment_status='PENDING' where order_number='NEW'",
+);
+assert.equal((await claim()).length, 0);
+await db.exec(
+  "update orders set payment_status='PAID' where order_number='NEW'",
+);
+const [one] = await claim();
+assert.equal(one.order_number, 'NEW');
+assert.equal((await claim("'" + one.id + "'")).length, 0);
+await db.exec("update order_alerts set retry_at=now()-interval '1 minute'");
+assert.equal((await claim())[0].attempt, 2);
+await db.exec(
+  "update order_alerts set accepted_at=now(),retry_at=now()-interval '1 minute'",
+);
+assert.equal((await claim()).length, 0);
+await db.exec('set role authenticated');
+await assert.rejects(claim(), /permission denied/);
+console.log('Order email SQL checks passed');
