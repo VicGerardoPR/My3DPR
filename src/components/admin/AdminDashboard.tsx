@@ -182,7 +182,14 @@ function ProductCreateForm({
         </label>
         <label className={labelClass}>
           Costo
-          <input id="product-create-cost_price" name="cost_price" type="number" step="0.01" className={inputClass} />
+          <input
+            id="product-create-cost_price"
+            name="cost_price"
+            type="number"
+            min="0"
+            step="0.01"
+            className={inputClass}
+          />
         </label>
 
         <label className={labelClass}>
@@ -542,11 +549,12 @@ function ProductEditForm({
           onSubmit={uploadImages}
           className="flex flex-col gap-3 md:flex-row md:items-end"
         >
-          <label className={`${labelClass} flex-1`}>
+          <label className={`${labelClass} min-w-0 flex-1`}>
             Añadir imágenes
             <input
               id="product-images-upload"
               name="images"
+              style={{ fontSize: '12px', paddingInline: '4px' }}
               type="file"
               accept="image/png,image/jpeg,image/webp"
               required
@@ -752,7 +760,13 @@ export function AdminDashboard({ lang }: { lang: string }) {
     }
   };
   const logout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' });
+    try {
+      await api('/api/admin/logout', { method: 'POST' });
+    } catch {
+      setError('No se pudo cerrar la sesión. Inténtalo nuevamente.');
+      return;
+    }
+    setAdmin(null);
     router.push(`/${lang}/admin/login`);
     router.refresh();
   };
@@ -968,8 +982,8 @@ export function AdminDashboard({ lang }: { lang: string }) {
               <div>
                 <h2 className="font-heading text-lg font-bold">Catálogo actual</h2>
                 <p className="text-xs text-slate-400">
-                  {availableCount} publicados · {activeProducts.length - availableCount} ocultos ·{' '}
-                  {products.length - activeProducts.length} archivados
+                  Publicados · {availableCount} / Ocultos · {activeProducts.length - availableCount} / Archivados ·{' '}
+                  {products.length - activeProducts.length}
                 </p>
               </div>
               <button
@@ -977,7 +991,7 @@ export function AdminDashboard({ lang }: { lang: string }) {
                   if (editing && !confirm('¿Descartar la edición actual?')) return;
                   setShowCreate(true);
                   setEditing(null);
-                  window.scrollTo(0, 0);
+                  document.documentElement.scrollTop = 0;
                 }}
                 className="flex items-center gap-2 rounded-xl bg-brand-cyan px-4 py-2 text-xs font-bold text-slate-950"
               >
@@ -1020,7 +1034,7 @@ export function AdminDashboard({ lang }: { lang: string }) {
                               if ((editing || showCreate) && !confirm('¿Descartar la edición actual?')) return;
                               setEditing(product);
                               setShowCreate(false);
-                              window.scrollTo(0, 0);
+                              document.documentElement.scrollTop = 0;
                             }}
                             className="rounded-lg p-2 text-brand-cyan"
                             title="Editar"
@@ -1094,10 +1108,11 @@ export function AdminDashboard({ lang }: { lang: string }) {
           </div>
           {selectedQuote ? (
             <QuoteEditor
+              key={selectedQuote.id}
               quote={selectedQuote}
               onSaved={(quote) => {
                 setQuotes((current) => current.map((item) => (item.id === quote.id ? quote : item)));
-                setSelectedQuote(quote);
+                setSelectedQuote(null);
                 if (can('manage_orders')) void refreshMetrics();
                 setNotice('Cotización actualizada.');
               }}

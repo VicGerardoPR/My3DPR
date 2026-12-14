@@ -3,7 +3,9 @@ import { z } from 'zod';
 import { adminErrorResponse, getAdminDatabase, requireAdmin } from '@/lib/admin-auth';
 
 const filters = z.object({
-  bucket: z.enum(['active', 'done', 'waiting', 'review', 'closed', 'all']).default('active'),
+  bucket: z
+    .enum(['active', 'new', 'printing', 'ready', 'shipped', 'done', 'waiting', 'review', 'closed', 'all'])
+    .default('active'),
   page: z.coerce.number().int().min(0).max(100000).default(0),
   search: z
     .string()
@@ -19,7 +21,14 @@ export async function GET(request: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: 'Busca por número, correo o rastreo.' }, { status: 400 });
     const { bucket, page, search } = parsed.data;
     let query = getAdminDatabase().from('fulfillment_queue').select('*', { count: 'exact' });
-    if (bucket !== 'all') query = query.eq('bucket', bucket);
+    const stages: Record<string, string[]> = {
+      new: ['PAID'],
+      printing: ['PRINTING', 'PROCESSING'],
+      ready: ['READY_TO_SHIP'],
+      shipped: ['SHIPPED'],
+    };
+    if (stages[bucket]) query = query.eq('bucket', 'active').in('status', stages[bucket]);
+    else if (bucket !== 'all') query = query.eq('bucket', bucket);
     if (search)
       query = query.or(
         ['order_number', 'guest_email', 'tracking_number'].map((key) => key + '.ilike."*' + search + '*"').join(','),

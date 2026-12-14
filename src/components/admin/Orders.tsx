@@ -39,6 +39,10 @@ const steps: Record<string, string> = {
 };
 const filters = {
   active: 'Por completar',
+  new: 'Pagadas por imprimir',
+  printing: 'En producción',
+  ready: 'Listas para enviar',
+  shipped: 'Enviadas',
   waiting: 'Sin cobrar',
   review: 'Revisar y reembolsos',
   done: 'Entregadas',
@@ -54,6 +58,7 @@ export function Orders({ refresh, changed }: { refresh: number; changed: () => v
     [search, find] = useState(''),
     [page, go] = useState(0),
     [version, reload] = useState(0);
+  const [drafts, saveDrafts] = useState<Record<string, string>>({});
   const [result, set] = useState<{ orders: Order[]; count: number } | null>(null),
     [error, fail] = useState(''),
     [notice, say] = useState(''),
@@ -89,10 +94,11 @@ export function Orders({ refresh, changed }: { refresh: number; changed: () => v
         body: JSON.stringify({ id: order.id, expected: order.status, next, tracking }),
       });
       if (!r.ok) {
-        fail((await r.json()).error);
+        fail((await r.json()).error || 'Verifica el estado de la orden antes de continuar.');
         return;
       }
       say(order.order_number + ' · ' + label(next));
+      saveDrafts((current) => ({ ...current, [order.id]: '' }));
       reload((v) => v + 1);
       changed();
     } catch {
@@ -240,6 +246,8 @@ export function Orders({ refresh, changed }: { refresh: number; changed: () => v
                         <input
                           required
                           name="tracking"
+                          value={drafts[o.id] ?? ''}
+                          onChange={(event) => saveDrafts({ ...drafts, [o.id]: event.target.value })}
                           className={input + ' block w-full'}
                           pattern="[0-9 ]{20,42}|[a-zA-Z]{2}[0-9]{9}[uU][sS]"
                           title="20 a 34 dígitos o dos letras, nueve dígitos y US"

@@ -63,7 +63,7 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 it('does not publish upcoming products or default missing costs to zero', async () => {
   await start();
   click('Productos');
-  await screen.findByText('1 publicados · 1 ocultos · 0 archivados');
+  await screen.findByText('Publicados · 1 / Ocultos · 1 / Archivados · 0');
   expect(parseProductPayload({ description_es: 'Demo', price: '10', cost_price: '' }).data?.cost_price).toBe('');
   expect(parseProductPayload({ description_es: 'Demo', price: '10', cost_price: '-1' }).success).toBe(false);
 });

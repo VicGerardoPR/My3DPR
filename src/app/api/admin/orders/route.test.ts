@@ -1,10 +1,10 @@
 import { NextRequest } from 'next/server';
 import { describe, it, vi, expect, beforeEach } from 'vitest';
 import { GET, PATCH } from './route';
-const { requireAdmin, rpc } = vi.hoisted(() => ({ requireAdmin: vi.fn(), rpc: vi.fn() }));
+const { requireAdmin, rpc, from } = vi.hoisted(() => ({ requireAdmin: vi.fn(), rpc: vi.fn(), from: vi.fn() }));
 vi.mock('@/lib/admin-auth', () => ({
   requireAdmin,
-  getAdminDatabase: () => ({ rpc }),
+  getAdminDatabase: () => ({ rpc, from }),
   adminErrorResponse: () => new Response(null, { status: 403 }),
 }));
 const body = { id: '00000000-0000-4000-8000-000000000022', expected: 'PAID', next: 'PRINTING' };
@@ -41,4 +41,25 @@ describe('fulfillment API', () => {
     rpc.mockResolvedValueOnce({ error: { code: 'P0001', message: 'stale order' } });
     expect((await PATCH(request(body))).status).toBe(409);
   });
+});
+
+it.each([
+  ['new', ['PAID']],
+  ['printing', ['PRINTING', 'PROCESSING']],
+  ['ready', ['READY_TO_SHIP']],
+  ['shipped', ['SHIPPED']],
+])('limits the %s filter to active paid orders', async (bucket, stages) => {
+  const query = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    in: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    range: vi.fn().mockResolvedValue({ data: [], count: 0 }),
+  };
+  requireAdmin.mockResolvedValue({ userId: 'operator' });
+  from.mockReturnValue(query);
+  const response = await GET(new NextRequest('https://example.org/api/admin/orders?bucket=' + bucket));
+  expect(response.status).toBe(200);
+  expect(query.eq).toHaveBeenCalledWith('bucket', 'active');
+  expect(query.in).toHaveBeenCalledWith('status', stages);
 });
