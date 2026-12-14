@@ -56,9 +56,6 @@ export function calculateOrder(input: {
     if (line.variantId && (!variant || variant.productId !== product.id)) {
       throw new CommerceError('INVALID_VARIANT', 'La variante seleccionada no pertenece al producto.', 409);
     }
-    if (variant && line.quantity > variant.stock) {
-      throw new CommerceError('OUT_OF_STOCK', 'No hay stock suficiente para la variante seleccionada.', 409);
-    }
     if (line.customText && !product.customizable) {
       throw new CommerceError('CUSTOMIZATION_NOT_ALLOWED', 'Este producto no permite personalización.');
     }

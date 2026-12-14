@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, use } from 'react';
-import { Upload, Sparkles, CheckCircle, FileCode } from 'lucide-react';
+import { Sparkles, CheckCircle } from 'lucide-react';
 import { Locale, dictionaries } from '@/lib/i18n';
 
 
@@ -22,28 +22,12 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
     budget: '',
   });
 
-  const [files, setFiles] = useState<File[]>([]);
   const [submittedRequestNumber, setSubmittedRequestNumber] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const selected = Array.from(e.target.files);
-      const valid = selected.filter((file) => {
-        const ext = file.name.split('.').pop()?.toLowerCase();
-        return ['stl', '3mf', 'obj', 'zip', 'pdf', 'png', 'jpg'].includes(ext || '');
-      });
-      setFiles(valid);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (files.length > 0) {
-      setErrorMessage('La carga privada de archivos todavía no está habilitada. Envía la solicitud sin archivos o contacta al administrador.');
-      return;
-    }
     setLoading(true);
     setErrorMessage(null);
 
@@ -57,7 +41,7 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
       if (!response.ok) throw new Error(result.error || 'No fue posible registrar la solicitud.');
       setSubmittedRequestNumber(result.requestNumber);
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'No fue posible registrar la solicitud.');
+      setErrorMessage(lang === 'en' ? 'Unable to submit your request. Check the details and try again.' : err instanceof Error ? err.message : 'No fue posible registrar la solicitud.');
     } finally {
       setLoading(false);
     }
@@ -74,7 +58,7 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
           {dict.title}
         </h1>
         <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-          {dict.subtitle} {lang === 'en' ? 'Describe your project to request a quote. File uploads depend on availability.' : 'Describe tu proyecto para solicitar una cotización. La carga de archivos depende de su disponibilidad.'}
+          {dict.subtitle} {lang === 'en' ? 'Describe your project to request a quote.' : 'Describe tu proyecto para solicitar una cotización.'}
         </p>
       </div>
 
@@ -84,13 +68,13 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
             <CheckCircle className="w-8 h-8" />
           </div>
           <h2 className="font-heading font-black text-2xl text-slate-100">
-            ¡Solicitud Enviada con Éxito!
+            {lang === 'en' ? 'Request received!' : '¡Solicitud Enviada con Éxito!'}
           </h2>
           <p className="text-sm text-slate-300">
-            Número de Cotización Registrado: <span className="font-bold text-brand-cyan">{submittedRequestNumber}</span>
+            {lang === 'en' ? 'Quote reference:' : 'Número de Cotización Registrado:'} <span className="font-bold text-brand-cyan">{submittedRequestNumber}</span>
           </p>
           <p className="text-xs text-slate-400">
-            Hemos recibido tus especificaciones. Nuestro equipo revisará el modelo en software de rebanado 3D y te enviará la cotización por correo electrónico.
+            {lang === 'en' ? 'We will review your request and contact you by email.' : 'Revisaremos tu solicitud y te contactaremos por correo electrónico.'}
           </p>
           <button
             onClick={() => {
@@ -107,11 +91,10 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
                 material: 'PLA Premium',
                 budget: '',
               });
-              setFiles([]);
             }}
             className="text-xs font-bold bg-brand-cyan text-slate-950 px-6 py-3 rounded-xl hover:bg-white transition-colors"
           >
-            Enviar Otra Solicitud
+            {lang === 'en' ? 'Submit another request' : 'Enviar Otra Solicitud'}
           </button>
         </div>
       ) : (
@@ -119,7 +102,7 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
           {/* Customer Info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Nombre Completo *</label>
+              <label className="text-xs font-semibold text-slate-300">{lang === 'en' ? 'Full name *' : 'Nombre Completo *'}</label>
               <input
                 type="text"
                 required
@@ -131,7 +114,7 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Correo Electrónico *</label>
+              <label className="text-xs font-semibold text-slate-300">{lang === 'en' ? 'Email *' : 'Correo Electrónico *'}</label>
               <input
                 type="email"
                 required
@@ -146,7 +129,7 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
           {/* Project Details */}
           <div className="space-y-4 pt-4 border-t border-brand-dark-border">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Nombre del Proyecto *</label>
+              <label className="text-xs font-semibold text-slate-300">{lang === 'en' ? 'Project name *' : 'Nombre del Proyecto *'}</label>
               <input
                 type="text"
                 required
@@ -158,7 +141,7 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Descripción & Especificaciones *</label>
+              <label className="text-xs font-semibold text-slate-300">{lang === 'en' ? 'Description and specifications *' : 'Descripción & Especificaciones *'}</label>
               <textarea
                 required
                 rows={4}
@@ -170,36 +153,6 @@ export default function CustomStudioPage({ params }: { params: Promise<{ lang: L
             </div>
           </div>
 
-          {/* File Upload Zone */}
-          <div className="space-y-2 pt-4 border-t border-brand-dark-border">
-            <label className="text-xs font-semibold text-slate-300 block">
-              Adjuntar Archivos 3D (.STL, .3MF, .OBJ, .ZIP)
-            </label>
-            <div className="border-2 border-dashed border-brand-cyan/40 hover:border-brand-cyan bg-brand-dark/50 rounded-2xl p-6 text-center space-y-2 relative transition-colors">
-              <input
-                type="file"
-                multiple
-                accept=".stl,.3mf,.obj,.zip,.pdf,.png,.jpg"
-                onChange={handleFileChange}
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-              />
-              <Upload className="w-8 h-8 text-brand-cyan mx-auto" />
-              <p className="text-xs font-semibold text-slate-200">{dict.fileUpload}</p>
-              <p className="text-[11px] text-slate-400">La carga privada de archivos estará disponible cuando el almacenamiento sea configurado.</p>
-            </div>
-
-            {files.length > 0 && (
-              <div className="space-y-1 pt-2">
-                {files.map((f, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-xs text-brand-cyan bg-brand-cyan/10 p-2 rounded-xl border border-brand-cyan/20">
-                    <FileCode className="w-4 h-4" />
-                    <span className="font-semibold">{f.name}</span>
-                    <span className="text-[10px] text-slate-400 ml-auto">({(f.size / 1024 / 1024).toFixed(2)} MB)</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
 
           <button
             type="submit"

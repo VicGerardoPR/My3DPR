@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, createElement, ReactNode, useContext, useEffect, useState } from 'react';
+import { useCallback, createContext, createElement, ReactNode, useContext, useEffect, useState } from 'react';
 import { CartItem, Product, ProductVariant, Coupon } from '@/types';
 
 
@@ -62,7 +62,7 @@ function useCartState() {
 
       if (existingIndex > -1) {
         const updated = [...prev];
-        updated[existingIndex].quantity += quantity;
+        updated[existingIndex] = { ...updated[existingIndex], quantity: Math.min(25, updated[existingIndex].quantity + quantity) };
         return updated;
       }
 
@@ -89,17 +89,17 @@ function useCartState() {
       removeItem(itemId);
       return;
     }
-    setItems((prev) => prev.map((i) => (i.id === itemId ? { ...i, quantity } : i)));
+    setItems((prev) => prev.map((i) => (i.id === itemId ? { ...i, quantity: Math.min(25, quantity) } : i)));
   };
 
   const removeItem = (itemId: string) => {
     setItems((prev) => prev.filter((i) => i.id !== itemId));
   };
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setItems([]);
     setAppliedCoupon(null);
-  };
+  }, []);
 
   const applyCoupon = (code: string): { success: boolean; message: string } => {
     void code;

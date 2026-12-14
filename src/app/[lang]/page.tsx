@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Sparkles, Box, Zap } from 'lucide-react';
+import { ArrowRight, Sparkles, Zap } from 'lucide-react';
 import { Locale, getDictionary } from '@/lib/i18n';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { DataService } from '@/lib/supabase';
@@ -61,15 +61,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: Loc
             <div className="pt-6 border-t border-brand-dark-border/60 grid grid-cols-3 gap-4 text-center lg:text-left">
               <div>
                 <span className="font-heading font-extrabold text-2xl text-slate-100">3D</span>
-                <p className="text-[11px] text-slate-400">Modelos hechos con detalle</p>
+                <p className="text-[11px] text-slate-400">{lang === 'en' ? 'Detailed designs' : 'Modelos hechos con detalle'}</p>
               </div>
               <div>
                 <span className="font-heading font-extrabold text-2xl text-brand-cyan">PR + USA</span>
-                <p className="text-[11px] text-slate-400">Envíos PR & EE.UU.</p>
+                <p className="text-[11px] text-slate-400">{lang === 'en' ? 'Shipping to PR & USA' : 'Envíos PR & EE.UU.'}</p>
               </div>
               <div>
                 <span className="font-heading font-extrabold text-2xl text-brand-orange">PR</span>
-                <p className="text-[11px] text-slate-400">Hecho en Puerto Rico</p>
+                <p className="text-[11px] text-slate-400">{lang === 'en' ? 'Made in Puerto Rico' : 'Hecho en Puerto Rico'}</p>
               </div>
             </div>
           </div>
@@ -86,13 +86,13 @@ export default async function HomePage({ params }: { params: Promise<{ lang: Loc
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 p-4 bg-brand-dark-card/90 backdrop-blur-md rounded-2xl border border-brand-dark-border">
-                <span className="text-[10px] font-bold text-brand-cyan uppercase tracking-wider">IMPRESIÓN 3D PERSONALIZADA</span>
+                <span className="text-[10px] font-bold text-brand-cyan uppercase tracking-wider">{lang === 'en' ? 'CUSTOM 3D PRINTING' : 'IMPRESIÓN 3D PERSONALIZADA'}</span>
                 <h3 className="font-heading font-extrabold text-lg text-slate-100">
-                  Convierte tu idea en una pieza 3D
+                  {lang === 'en' ? 'Turn your idea into a 3D print' : 'Convierte tu idea en una pieza 3D'}
                 </h3>
                 <div className="flex items-center justify-between mt-2">
                   <Link href={`/${lang || 'es'}/custom`} className="text-xs font-bold text-slate-950 bg-brand-cyan px-3 py-1.5 rounded-lg hover:bg-white transition-colors">
-                    Solicitar cotización
+                    {lang === 'en' ? 'Request a quote' : 'Solicitar cotización'}
                   </Link>
                 </div>
               </div>
@@ -102,16 +102,16 @@ export default async function HomePage({ params }: { params: Promise<{ lang: Loc
       </section>
 
       {/* CATEGORIES GRID */}
-      <section className="container mx-auto px-4">
+      {categories.length > 0 && <section className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-slate-100 tracking-tight">
               {dict.sections.categoriesTitle}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">Explora nuestras colecciones especializadas en impresión 3D</p>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1">{lang === 'en' ? 'Explore our 3D printing collections' : 'Explora nuestras colecciones especializadas en impresión 3D'}</p>
           </div>
           <Link href={`/${lang || 'es'}/shop`} className="text-xs font-bold text-brand-cyan hover:underline flex items-center gap-1">
-            <span>Ver Todas</span>
+            <span>{lang === 'en' ? 'View all' : 'Ver Todas'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -132,16 +132,16 @@ export default async function HomePage({ params }: { params: Promise<{ lang: Loc
             </Link>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* TRENDING PRODUCTS */}
-      <section className="container mx-auto px-4">
+      {trendingProducts.length > 0 && <section className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-slate-100 tracking-tight">
             {dict.sections.trendingTitle}
           </h2>
           <Link href={`/${lang || 'es'}/shop`} className="text-xs font-bold text-brand-cyan hover:underline">
-            Ver Todos
+            {lang === 'en' ? 'View all' : 'Ver Todos'}
           </Link>
         </div>
 
@@ -150,48 +150,16 @@ export default async function HomePage({ params }: { params: Promise<{ lang: Loc
             <ProductCard key={product.id} product={product} lang={lang || 'es'} />
           ))}
         </div>
-      </section>
-
-      {/* BUILD YOUR BOX BANNER */}
-      <section className="container mx-auto px-4">
-        <div className="relative bg-gradient-to-r from-brand-dark-surface via-brand-dark-card to-brand-dark border-2 border-brand-orange/40 rounded-3xl p-8 sm:p-12 overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-brand-orange/10 blur-[100px] rounded-full pointer-events-none" />
-
-          <div className="relative z-10 max-w-2xl space-y-4">
-            <span className="inline-flex items-center gap-1.5 bg-brand-orange/20 border border-brand-orange/40 text-brand-orange font-bold text-xs px-3.5 py-1 rounded-full">
-              <Box className="w-4 h-4" />
-              NUEVA EXPERIENCIA BUILD-A-BOX
-            </span>
-
-            <h2 className="font-heading font-black text-3xl sm:text-4xl text-slate-100 leading-tight">
-              {dict.sections.buildBoxTitle}
-            </h2>
-
-            <p className="text-slate-300 text-sm leading-relaxed">
-              {dict.sections.buildBoxSubtitle} Elije entre Mini Box (5 piezas) o Mega Collector Box (10 piezas) con empaque listo para regalo.
-            </p>
-
-            <div className="pt-2">
-              <Link
-                href={`/${lang || 'es'}/build-a-box`}
-                className="bg-gradient-to-r from-brand-orange to-brand-orange-light text-slate-950 font-extrabold text-sm px-8 py-4 rounded-xl inline-flex items-center gap-2 shadow-orange-glow hover:scale-105 transition-all"
-              >
-                <span>Armar Mi Box Ahora</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      </section>}
 
       {/* BEST SELLERS */}
-      <section className="container mx-auto px-4">
+      {bestSellers.length > 0 && <section className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-slate-100 tracking-tight">
-            MÁS VENDIDOS EN PUERTO RICO
+            {lang === 'en' ? 'BESTSELLERS IN PUERTO RICO' : 'MÁS VENDIDOS EN PUERTO RICO'}
           </h2>
           <Link href={`/${lang || 'es'}/shop?filter=bestsellers`} className="text-xs font-bold text-brand-cyan hover:underline">
-            Ver Catálogo
+            {lang === 'en' ? 'Browse catalog' : 'Ver Catálogo'}
           </Link>
         </div>
 
@@ -200,7 +168,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: Loc
             <ProductCard key={product.id} product={product} lang={lang || 'es'} />
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* CUSTOM STUDIO SPOTLIGHT */}
       <section className="container mx-auto px-4">
@@ -213,7 +181,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: Loc
               {dict.sections.customBannerTitle}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {dict.sections.customBannerSubtitle} Soportamos formatos .STL, .3MF, .OBJ y PDF. Nos encargamos del rebanado (slicing), selección de resinas o filamentos y acabado profesional.
+              {dict.sections.customBannerSubtitle}
             </p>
           </div>
 
@@ -223,7 +191,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: Loc
               className="bg-brand-cyan text-slate-950 font-extrabold text-sm px-8 py-4 rounded-xl flex items-center gap-2 hover:bg-white transition-colors shadow-cyan-glow"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Solicitar Cotización 3D</span>
+              <span>{lang === 'en' ? 'Request a 3D quote' : 'Solicitar Cotización 3D'}</span>
             </Link>
           </div>
         </div>

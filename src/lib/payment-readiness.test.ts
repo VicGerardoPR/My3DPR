@@ -14,10 +14,17 @@ const configured = {
   PAYMENT_STATUS_SECRET: 's'.repeat(40), CRON_SECRET: 'c'.repeat(40),
 };
 
-describe('test-only checkout readiness', () => {
+describe('checkout readiness', () => {
   beforeEach(() => { for (const [key, value] of Object.entries(configured)) vi.stubEnv(key, value); });
   afterEach(() => vi.unstubAllEnvs());
 
+  it('advertises only live Stripe in production', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    expect(await (await GET()).json()).toEqual({ stripe: false, paypal: false });
+    vi.stubEnv('STRIPE_ENVIRONMENT', 'live');
+    vi.stubEnv('STRIPE_SECRET_KEY', ['sk', 'live', 'fixture'].join('_'));
+    expect(await (await GET()).json()).toEqual({ stripe: true, paypal: false });
+  });
   it('rejects PayPal live even with credentials', () => {
     expect(() => assertProviderConfigured('PAYPAL', { ...sandbox, PAYPAL_ENVIRONMENT: 'live' })).toThrow(/sandbox/i);
     expect(() => paypalApiBase('live')).toThrow(/sandbox/i);

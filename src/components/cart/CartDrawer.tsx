@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Sparkles, Tag } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Sparkles } from 'lucide-react';
 import { useCart, FREE_SHIPPING_THRESHOLD } from '@/lib/cart-store';
 import { Locale } from '@/lib/i18n';
 
@@ -19,23 +18,10 @@ export function CartDrawer({ lang }: { lang: Locale }) {
     total,
     isFreeShipping,
     freeShippingNeeded,
-    applyCoupon,
-    removeCoupon,
-    appliedCoupon,
   } = useCart();
 
-  const [couponCode, setCouponCode] = useState('');
-  const [couponMessage, setCouponMessage] = useState('');
 
   if (!isOpen) return null;
-
-  const handleCouponSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!couponCode) return;
-    const res = applyCoupon(couponCode);
-    setCouponMessage(res.message);
-    if (res.success) setCouponCode('');
-  };
 
   const freeShippingProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
@@ -116,7 +102,7 @@ export function CartDrawer({ lang }: { lang: Locale }) {
 
                       {item.variant && (
                         <p className="text-[11px] text-brand-cyan">
-                          {item.variant.color && `Color: ${item.variant.color}`} {item.variant.size && `| Size: ${item.variant.size}`}
+                          {[item.variant.color, item.variant.size].filter((v, i, all) => v && all.indexOf(v) === i).map(v => lang === 'en' && v === 'Estándar' ? 'Standard' : v).join(' · ')}
                         </p>
                       )}
 
@@ -147,7 +133,7 @@ export function CartDrawer({ lang }: { lang: Locale }) {
                     <button
                       onClick={() => removeItem(item.id)}
                       className="text-slate-500 hover:text-red-400 p-1"
-                      aria-label="Remove Item"
+                      aria-label={lang === 'en' ? 'Remove' : 'Eliminar'}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -160,36 +146,6 @@ export function CartDrawer({ lang }: { lang: Locale }) {
           {/* Footer & Promo Code */}
           {items.length > 0 && (
             <div className="p-4 border-t border-brand-dark-border bg-brand-dark-card/60 space-y-3">
-              {/* Promo Code Form */}
-              <form onSubmit={handleCouponSubmit} className="space-y-1">
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <input
-                      type="text"
-                      placeholder="Código de Descuento"
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
-                      className="w-full bg-brand-dark border border-brand-dark-border text-slate-200 text-xs rounded-lg pl-8 pr-3 py-2 uppercase"
-                    />
-                    <Tag className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-                  </div>
-                  <button type="submit" className="bg-brand-dark-border text-slate-200 hover:bg-brand-cyan hover:text-slate-950 font-bold text-xs px-3 py-2 rounded-lg transition-colors">
-                    {lang === 'es' ? 'Aplicar' : 'Apply'}
-                  </button>
-                </div>
-                {couponMessage && (
-                  <p className={`text-[11px] font-medium ${appliedCoupon ? 'text-green-400' : 'text-red-400'}`}>
-                    {couponMessage}
-                  </p>
-                )}
-                {appliedCoupon && (
-                  <div className="flex items-center justify-between text-xs text-green-400 bg-green-950/40 border border-green-800/40 p-1.5 rounded-lg">
-                    <span>Cupón {appliedCoupon.code} ({appliedCoupon.discount_value}% OFF)</span>
-                    <button onClick={removeCoupon} className="text-red-400 text-[10px] underline">Eliminar</button>
-                  </div>
-                )}
-              </form>
-
               {/* Price Calculation */}
               <div className="space-y-1.5 text-xs text-slate-300 pt-2 border-t border-brand-dark-border">
                 <div className="flex justify-between">
@@ -206,11 +162,11 @@ export function CartDrawer({ lang }: { lang: Locale }) {
 
                 <div className="flex justify-between">
                   <span>{lang === 'es' ? 'Envío Estimado' : 'Est. Shipping'}</span>
-                  <span className="font-semibold">{isFreeShipping ? <span className="text-green-400 font-bold">Elegible para envío gratis</span> : 'Calculado en checkout'}</span>
+                  <span className="font-semibold">USPS {isFreeShipping ? '$0.00' : '$4.99'}</span>
                 </div>
 
                 <div className="flex justify-between text-sm font-extrabold text-slate-100 pt-2 border-t border-brand-dark-border">
-                  <span>Subtotal estimado</span>
+                  <span>{lang === 'en' ? 'Estimated subtotal' : 'Subtotal estimado'}</span>
                   <span className="text-brand-cyan">${total.toFixed(2)}</span>
                 </div>
               </div>

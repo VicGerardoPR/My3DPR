@@ -5,6 +5,14 @@ import { CartDrawer } from '@/components/cart/CartDrawer';
 import { CartProvider } from '@/lib/cart-store';
 import { Locale } from '@/lib/i18n';
 
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  if ((await params).lang === 'en') return {
+    title: { absolute: 'MY3D.PR | 3D Printing in Puerto Rico' },
+    description: 'Made-to-order 3D prints and custom designs from Puerto Rico. Shipping to Puerto Rico and the United States.',
+  };
+  return {};
+}
+
 export default async function LangLayout({ children, params }: {
   children: React.ReactNode;
   params: Promise<{ lang: string }>;

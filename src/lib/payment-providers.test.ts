@@ -21,8 +21,12 @@ describe('provider configuration and payloads', () => {
     expect(() => assertProviderConfigured('PAYPAL', {})).toThrow(/PayPal/i);
   });
 
-  it('only enables Stripe with an explicit test environment and a test secret key', () => {
+  it('requires matching Stripe keys and deployment mode', () => {
     const base = { STRIPE_WEBHOOK_SECRET: 'whsec_test' };
+    const production = { ...base, VERCEL_ENV: 'production', STRIPE_ENVIRONMENT: 'live', STRIPE_SECRET_KEY: 'sk_live_example' };
+    expect(assertProviderConfigured('STRIPE', production)).toMatchObject({ environment: 'live' });
+    expect(() => assertProviderConfigured('STRIPE', { ...production, STRIPE_SECRET_KEY: 'sk_test_example' })).toThrow();
+    expect(() => assertProviderConfigured('STRIPE', { ...production, STRIPE_ENVIRONMENT: 'test', STRIPE_SECRET_KEY: 'sk_test_example' })).toThrow();
     expect(() => assertProviderConfigured('STRIPE', { ...base, STRIPE_SECRET_KEY: 'sk_test_example' })).toThrow(/environment/i);
     expect(() => assertProviderConfigured('STRIPE', { ...base, STRIPE_SECRET_KEY: 'sk_live_example', STRIPE_ENVIRONMENT: 'test' })).toThrow(/test/i);
     expect(() => assertProviderConfigured('STRIPE', { ...base, STRIPE_SECRET_KEY: 'sk_live_example', STRIPE_ENVIRONMENT: 'live' })).toThrow(/test/i);

@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.my3dpr.site';
-  const routes = ['', '/shop', '/build-a-box', '/custom', '/faq', '/privacy', '/terms', '/shipping-policy', '/custom-policy'];
+  const routes = ['', '/shop', '/custom', '/faq', '/privacy', '/terms', '/shipping-policy', '/custom-policy'];
   const entries: MetadataRoute.Sitemap = routes.flatMap((route) => ['es', 'en'].map((lang) => ({ url: `${base}/${lang}${route}`, changeFrequency: route === '' || route === '/shop' ? 'daily' : 'monthly', priority: route === '' ? 1 : 0.7 })));
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

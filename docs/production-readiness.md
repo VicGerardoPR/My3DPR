@@ -1,22 +1,10 @@
 # Preparación comercial MY3D.PR
 
-Publicado no equivale a preparado para cobrar. Esta versión conserva Stripe test y PayPal sandbox únicamente. No cambiar a claves live sin una implementación y validación específica.
+El catálogo se fabrica por encargo. Aplicar la migración 20261214000000_made_to_order.sql antes de publicar. La tarifa de la tienda es $4.99 para subtotales menores de $50 y $0 desde $50. El tránsito de USPS se estima aparte de la fabricación.
 
-## Correcciones de esta entrega
-- Configuración de pagos fail-closed: rechaza placeholders, valida dependencias de checkout y no cachea disponibilidad.
-- Interfaz oculta métodos no disponibles; copy sin prometer PayPal, entregas, garantías o newsletter no verificados.
-- Contacto fallback del negocio y etiquetas/identificadores estables en formularios administrativos.
-- Errores ambiguos del proveedor no afirman que no hubo un cargo.
-- Ejemplo de entorno documenta STRIPE_ENVIRONMENT=test.
+Stripe exige STRIPE_ENVIRONMENT=live en Vercel Production y test fuera de producción. Usar secretos separados por entorno y el destino /api/payments/stripe/webhook con eventos completos checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed y charge.refunded. PayPal solo admite sandbox fuera de producción.
 
-## Requiere al propietario antes de vender
-1. Stripe: confirmar cuenta/negocio, banco y autorización de cobros reales. Rotar cualquier credencial previamente expuesta mediante sus paneles; nunca enviarlas por chat. Configurar claves y webhook live como secretos server-side después de implementar soporte live controlado.
-2. Definir destinos, tarifas, umbral gratuito, transportista y flujo de etiquetas/tracking. Confirmar impuestos/IVU con asesor competente; no inferirlos de la ubicación.
-3. Confirmar inventario real, precios y costos, licencias comerciales y fotos representativas. Archivar la Pokébola de prueba antes del lanzamiento comercial; no borrar órdenes históricas.
-4. Aprobar políticas reales de privacidad, personalización, cancelación, devoluciones y tiempos. Las páginas actuales no constituyen revisión legal.
-5. Elegir proveedor de correo transaccional y verificar dominio/remitente; implementar y probar notificaciones de pedido, pago y envío. Declarar RESEND_API_KEY no implementa envío.
-6. Configurar alertas y backups en Vercel/Supabase/proveedor; probar restauración, revisar RLS y rotación de secretos.
-7. Decidir si PayPal se ofrece; es opcional y no debe anunciarse mientras esté deshabilitado.
+Verificar que el webhook reciba eventos firmados y que el importe coincida con la orden. No guardar claves en el repositorio. Evitar que una sesión de prueba pendiente se interprete como una venta al cambiar de entorno.
 
 ## Gate comercial pendiente
 - Compra exitosa, rechazo, cancelación, reintento, webhook duplicado, reembolso parcial/total y reserva vencida: comprobar estado en proveedor, pedido e inventario.

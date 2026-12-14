@@ -20,7 +20,8 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
   const [selectedMaterial, setSelectedMaterial] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [sortBy, setSortBy] = useState<string>('featured');
-  const [, setMobileFilterOpen] = useState(false);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -28,6 +29,7 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
     void Promise.all([DataService.getProducts(), DataService.getCategories()]).then(([nextProducts, nextCategories]) => {
       setProducts(nextProducts);
       setCategories(nextCategories);
+      setLoading(false);
     });
   }, []);
 
@@ -68,10 +70,10 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
     // Sorting
     if (sortBy === 'price-low') list.sort((a, b) => (a.sale_price || a.price) - (b.sale_price || b.price));
     if (sortBy === 'price-high') list.sort((a, b) => (b.sale_price || b.price) - (a.sale_price || a.price));
-    if (sortBy === 'name') list.sort((a, b) => a.name_es.localeCompare(b.name_es));
+    if (sortBy === 'name') list.sort((a, b) => lang === 'en' ? a.name_en.localeCompare(b.name_en) : a.name_es.localeCompare(b.name_es));
 
     return list;
-  }, [products, categories, selectedCategory, selectedMaterial, selectedStatus, filterQuery, searchQuery, sortBy]);
+  }, [products, categories, selectedCategory, selectedMaterial, selectedStatus, filterQuery, searchQuery, sortBy, lang]);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -82,13 +84,15 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
             {lang === 'es' ? 'Catálogo Completo de Productos 3D' : 'Full 3D Product Catalog'}
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Mostrando {filteredProducts.length} productos disponibles con envío directo
+            {loading ? '…' : filteredProducts.length} {lang === 'en' ? 'made-to-order products' : 'productos por encargo'}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
-            onClick={() => setMobileFilterOpen(true)}
+            onClick={() => setMobileFilterOpen(open => !open)}
+            aria-expanded={mobileFilterOpen}
+            aria-controls="catalog-filters"
             className="md:hidden flex items-center gap-2 bg-brand-dark-card border border-brand-dark-border text-slate-200 text-xs px-3.5 py-2 rounded-xl font-bold"
           >
             <SlidersHorizontal className="w-4 h-4 text-brand-cyan" />
@@ -96,16 +100,16 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
           </button>
 
           <div className="flex items-center gap-2 text-xs text-slate-300">
-            <label className="font-semibold">{lang === 'es' ? 'Ordenar por:' : 'Sort by:'}</label>
-            <select
+            <label htmlFor="sort" className="font-semibold">{lang === 'es' ? 'Ordenar por:' : 'Sort by:'}</label>
+            <select id="sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="bg-brand-dark-card border border-brand-dark-border text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-brand-cyan"
             >
-              <option value="featured">Destacados</option>
-              <option value="price-low">Precio: Menor a Mayor</option>
-              <option value="price-high">Precio: Mayor a Menor</option>
-              <option value="name">Nombre</option>
+              <option value="featured">{lang === 'en' ? 'Featured' : 'Destacados'}</option>
+              <option value="price-low">{lang === 'en' ? 'Price: low to high' : 'Precio: Menor a Mayor'}</option>
+              <option value="price-high">{lang === 'en' ? 'Price: high to low' : 'Precio: Mayor a Menor'}</option>
+              <option value="name">{lang === 'en' ? 'Name' : 'Nombre'}</option>
             </select>
           </div>
         </div>
@@ -113,11 +117,11 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
         {/* Desktop Sidebar Filters */}
-        <aside className="hidden md:block space-y-6">
+        <aside id="catalog-filters" className={`${mobileFilterOpen ? "block" : "hidden"} md:block space-y-6`}>
           {/* Category Filter */}
           <div className="bg-brand-dark-card border border-brand-dark-border rounded-2xl p-4 space-y-3">
             <h3 className="font-heading font-bold text-sm text-slate-200 uppercase tracking-wider">
-              Categorías
+              {lang === 'en' ? 'Categories' : 'Categorías'}
             </h3>
             <div className="space-y-1 text-xs">
               <button
@@ -128,7 +132,7 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
                     : 'text-slate-300 hover:bg-brand-dark-hover'
                 }`}
               >
-                Todas las Categorías
+                {lang === 'en' ? 'All categories' : 'Todas las Categorías'}
               </button>
               {categories.map((cat) => (
                 <button
@@ -149,7 +153,7 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
           {/* Material Filter */}
           <div className="bg-brand-dark-card border border-brand-dark-border rounded-2xl p-4 space-y-3">
             <h3 className="font-heading font-bold text-sm text-slate-200 uppercase tracking-wider">
-              Material 3D
+              {lang === 'en' ? '3D material' : 'Material 3D'}
             </h3>
             <div className="space-y-1 text-xs">
               <button
@@ -160,7 +164,7 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
                     : 'text-slate-300 hover:bg-brand-dark-hover'
                 }`}
               >
-                Todos los Materiales
+                {lang === 'en' ? 'All materials' : 'Todos los Materiales'}
               </button>
               {materials.map((mat) => (
                 <button
@@ -180,10 +184,12 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
         </aside>
 
         {/* Product Grid */}
-        <main className="md:col-span-3">
-          {filteredProducts.length === 0 ? (
+        <div className="md:col-span-3">
+          {loading ? (
+            <p role="status">{lang === 'en' ? 'Loading catalog…' : 'Cargando catálogo…'}</p>
+          ) : filteredProducts.length === 0 ? (
             <div className="bg-brand-dark-card border border-brand-dark-border rounded-3xl p-12 text-center text-slate-400 space-y-3">
-              <p className="text-base font-semibold">No se encontraron productos con los filtros seleccionados.</p>
+              <p className="text-base font-semibold">{lang === 'en' ? 'No products match these filters.' : 'No se encontraron productos con los filtros seleccionados.'}</p>
               <button
                 onClick={() => {
                   setSelectedCategory('all');
@@ -192,7 +198,7 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
                 }}
                 className="text-xs bg-brand-cyan text-slate-950 px-4 py-2 rounded-xl font-bold hover:bg-white transition-colors"
               >
-                Limpiar Filtros
+                {lang === 'en' ? 'Clear filters' : 'Limpiar Filtros'}
               </button>
             </div>
           ) : (
@@ -202,7 +208,7 @@ export default function ShopPage({ params }: { params: Promise<{ lang: Locale }>
               ))}
             </div>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

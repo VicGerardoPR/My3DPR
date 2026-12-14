@@ -2,11 +2,10 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { X, ShoppingBag, Heart, Sparkles } from 'lucide-react';
+import { X, ShoppingBag, Sparkles } from 'lucide-react';
 import { Product, ProductVariant } from '@/types';
 import { Locale } from '@/lib/i18n';
 import { useCart } from '@/lib/cart-store';
-import { useWishlist } from '@/lib/wishlist-store';
 
 export function QuickViewModal({
   product,
@@ -18,7 +17,6 @@ export function QuickViewModal({
   onClose: () => void;
 }) {
   const { addItem } = useCart();
-  const { toggleWishlist, isInWishlist } = useWishlist();
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(
     product.variants?.[0]
@@ -48,7 +46,7 @@ export function QuickViewModal({
           <div className="relative aspect-square w-full bg-brand-dark">
             <Image
               src={selectedVariant?.image_url || primaryImg}
-              alt={product.name_es}
+              alt={lang === 'en' ? product.name_en : product.name_es}
               fill
               className="object-cover"
             />
@@ -92,7 +90,7 @@ export function QuickViewModal({
                             : 'bg-brand-dark-card border-brand-dark-border text-slate-300 hover:border-slate-500'
                         }`}
                       >
-                        {v.color || v.size || v.sku}
+                        {lang === 'en' && (v.color || v.size || v.sku) === 'Estándar' ? 'Standard' : v.color || v.size || v.sku}
                       </button>
                     ))}
                   </div>
@@ -108,7 +106,7 @@ export function QuickViewModal({
                   </label>
                   <input
                     type="text"
-                    placeholder="Ej. ALEX"
+                    placeholder={lang === 'en' ? 'e.g. ALEX' : 'Ej. ALEX'}
                     value={customText}
                     onChange={(e) => setCustomText(e.target.value)}
                     className="w-full bg-brand-dark border border-brand-dark-border text-slate-200 text-xs rounded-xl px-3 py-2 focus:border-brand-orange focus:outline-none"
@@ -126,16 +124,6 @@ export function QuickViewModal({
                 <span>{lang === 'es' ? 'AGREGAR AL CARRITO' : 'ADD TO CART'}</span>
               </button>
 
-              <button
-                onClick={() => toggleWishlist(product.id)}
-                className={`p-3 rounded-xl border transition-colors ${
-                  isInWishlist(product.id)
-                    ? 'bg-brand-orange text-slate-950 border-brand-orange'
-                    : 'bg-brand-dark-card border-brand-dark-border text-slate-300 hover:text-brand-orange'
-                }`}
-              >
-                <Heart className="w-4 h-4" />
-              </button>
             </div>
           </div>
         </div>

@@ -25,7 +25,7 @@ describe('admin product create validation', () => {
     expect(result.data.sku).toBe('');
     expect(result.data.stock).toBe(0);
     expect(result.data.material).toBe('PLA');
-    expect(result.data.status).toBe('AVAILABLE');
+    expect(result.data.status).toBe('MADE_TO_ORDER');
     expect(result.data.weight_grams).toBe(100);
     expect(result.data.lead_time_days).toBe(3);
   });

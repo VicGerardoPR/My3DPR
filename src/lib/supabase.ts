@@ -8,11 +8,17 @@ export const supabase = (supabaseUrl && supabaseAnonKey && !supabaseUrl.includes
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 
+function orderable(product: Product) {
+  const variants = product.variants?.filter(variant => variant.active);
+  if (!variants?.length || ['OUT_OF_STOCK', 'COMING_SOON'].includes(product.status)) return null;
+  return { ...product, variants };
+}
+
 export class DataService {
   static async getProducts(): Promise<Product[]> {
     if (supabase) {
       const { data, error } = await supabase.from('products').select('*, category:categories(*), images:product_images(*), variants:product_variants(*)');
-      if (!error && data && data.length > 0) return data as Product[];
+      if (!error && data && data.length > 0) return (data as Product[]).map(orderable).filter(p => p !== null);
     }
     return [];
   }
@@ -20,7 +26,7 @@ export class DataService {
   static async getProductBySlug(slug: string): Promise<Product | null> {
     if (supabase) {
       const { data, error } = await supabase.from('products').select('*, category:categories(*), images:product_images(*), variants:product_variants(*)').eq('slug', slug).single();
-      if (!error && data) return data as Product;
+      if (!error && data) return orderable(data as Product);
     }
     return null;
   }

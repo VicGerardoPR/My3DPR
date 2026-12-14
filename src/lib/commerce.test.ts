@@ -35,15 +35,15 @@ describe('server-authoritative commerce calculation', () => {
     })).toThrowError(CommerceError);
   });
 
-  it('rejects quantities above variant inventory', () => {
-    expect(() => calculateOrder({
+  it('accepts made-to-order quantities independently of stock', () => {
+    expect(calculateOrder({
       lines: [{ productId: 'p1', variantId: 'v1', quantity: 3 }],
       destination: { country: 'US', state: 'PR', postalCode: '00901' },
       catalog,
       taxRate: 0,
       shippingFee: 4.99,
       freeShippingThreshold: 50,
-    })).toThrow(/stock/i);
+    }).subtotal).toBe(54);
   });
 
   it('keeps variants and customizations as separate cart identities', () => {

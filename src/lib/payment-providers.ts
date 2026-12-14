@@ -17,18 +17,23 @@ export function assertProviderConfigured(method: PaymentMethod, env: Environment
     if (!isConfiguredValue(env.STRIPE_SECRET_KEY) || !isConfiguredValue(env.STRIPE_WEBHOOK_SECRET)) {
       throw new Error('Stripe is not configured with secret and webhook credentials.');
     }
-    if (env.STRIPE_ENVIRONMENT !== 'test') {
-      throw new Error('Stripe environment must be explicitly set to test.');
+    const environment = env.STRIPE_ENVIRONMENT;
+    if (environment !== 'test' && environment !== 'live') {
+      throw new Error('Stripe environment must be test or live.');
     }
-    if (!env.STRIPE_SECRET_KEY.startsWith('sk_test_')) {
-      throw new Error('Stripe test environment requires an sk_test_ secret key.');
+    if ((environment === 'live') !== (env.VERCEL_ENV === 'production')) {
+      throw new Error('Stripe live mode requires production and test mode requires a non-production deployment.');
     }
-    return { method, environment: 'test', secretKey: env.STRIPE_SECRET_KEY, webhookSecret: env.STRIPE_WEBHOOK_SECRET } as const;
+    if (!env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_') ||
+        !env.STRIPE_SECRET_KEY.startsWith(`sk_${environment}_`)) {
+      throw new Error('Stripe credentials must match the selected test or live environment.');
+    }
+    return { method, environment, secretKey: env.STRIPE_SECRET_KEY, webhookSecret: env.STRIPE_WEBHOOK_SECRET } as const;
   }
   if (!isConfiguredValue(env.PAYPAL_CLIENT_ID) || !isConfiguredValue(env.PAYPAL_CLIENT_SECRET) || !isConfiguredValue(env.PAYPAL_WEBHOOK_ID)) {
     throw new Error('PayPal is not configured with client and webhook credentials.');
   }
-  if (env.PAYPAL_ENVIRONMENT !== 'sandbox') {
+  if (env.VERCEL_ENV === 'production' || env.PAYPAL_ENVIRONMENT !== 'sandbox') {
     throw new Error('PayPal environment must be explicitly set to sandbox.');
   }
   return {

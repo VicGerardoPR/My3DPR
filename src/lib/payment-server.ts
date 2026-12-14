@@ -5,7 +5,7 @@ import { buildPayPalOrderPayload, buildPayPalRequestId, buildStripeCheckoutParam
 
 type CheckoutOrder = { id: string; orderNumber: string; email: string; total: number; currency: string };
 type CheckoutUrls = { success: string; cancel: string; paypalReturn: string };
-type StripeConfig = { secretKey: string; webhookSecret: string };
+type StripeConfig = { environment: 'test' | 'live'; secretKey: string; webhookSecret: string };
 type PayPalConfig = { clientId: string; clientSecret: string; webhookId: string; environment: 'sandbox' | 'live' };
 
 export class PaymentProviderRequestError extends Error {
@@ -25,12 +25,14 @@ export async function createStripeCheckout(order: CheckoutOrder, urls: CheckoutU
   const session = await stripe.checkout.sessions.create(params, {
     idempotencyKey: `checkout-${order.id}`,
   });
+  if (session.livemode !== (config.environment === 'live')) throw new Error('Stripe mode mismatch.');
   if (!session.url) throw new Error('Stripe did not return a Checkout URL.');
   return { checkoutId: session.id, redirectUrl: session.url };
 }
 
 export async function retrieveStripeCheckout(checkoutId: string, config: StripeConfig) {
   const session = await stripeClient(config.secretKey).checkout.sessions.retrieve(checkoutId);
+  if (session.livemode !== (config.environment === 'live')) throw new Error('Stripe mode mismatch.');
   return session;
 }
 
@@ -44,7 +46,9 @@ export async function expireStripeCheckout(checkoutId: string, config: StripeCon
 }
 
 export function constructStripeEvent(rawBody: string, signature: string, config: StripeConfig) {
-  return stripeClient(config.secretKey).webhooks.constructEvent(rawBody, signature, config.webhookSecret);
+  const event = stripeClient(config.secretKey).webhooks.constructEvent(rawBody, signature, config.webhookSecret);
+  if (event.livemode !== (config.environment === 'live')) throw new Error('Stripe mode mismatch.');
+  return event;
 }
 
 async function paypalAccessToken(config: PayPalConfig) {

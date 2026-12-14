@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.my3dpr.site'),
   title: { default: 'MY3D.PR | Impresión 3D en Puerto Rico', template: '%s | MY3D.PR' },
   description: 'Tienda e-commerce oficial de MY3D.PR. Articulados, gaming, figuras anime, regalitos personalizados y Custom Studio con envíos a Puerto Rico y EE.UU.',
-  keywords: ['Impresion 3D Puerto Rico', 'MY3D', '3D printing PR', 'Dragones articulados', 'Build a Box 3D', 'STL custom print'],
+  keywords: ['Impresion 3D Puerto Rico', 'MY3D', '3D printing PR', 'Dragones articulados', 'STL custom print'],
   openGraph: {
     title: 'MY3D.PR | 3D Printing Store & Custom Studio',
     description: 'Lleva tu imaginación al mundo real 3D con envíos rápidos a todo Puerto Rico y Estados Unidos.',

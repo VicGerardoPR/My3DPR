@@ -93,7 +93,6 @@ export function Footer({ lang }: { lang: Locale }) {
           </h4>
           <ul className="space-y-2.5 text-xs">
             <li><Link href={`/${lang || 'es'}/shop`} className="hover:text-brand-cyan transition-colors">{lang === 'en' ? '3D Catalog' : 'Catálogo 3D'}</Link></li>
-            <li><Link href={`/${lang || 'es'}/build-a-box`} className="hover:text-brand-orange transition-colors font-medium">Build Your Box</Link></li>
             <li><Link href={`/${lang || 'es'}/custom`} className="hover:text-brand-cyan transition-colors font-medium">Custom Studio 3D</Link></li>
             <li><Link href={`/${lang || 'es'}/shop?filter=new`} className="hover:text-brand-cyan transition-colors">{lang === 'en' ? 'New Drops' : 'Nuevos Lanzamientos'}</Link></li>
             <li><Link href={`/${lang || 'es'}/shop?filter=sale`} className="hover:text-brand-cyan transition-colors">{lang === 'en' ? 'On Sale' : 'Ofertas & Clearance'}</Link></li>
@@ -110,7 +109,7 @@ export function Footer({ lang }: { lang: Locale }) {
             <li><Link href={`/${lang || 'es'}/terms`} className="hover:text-brand-cyan transition-colors">{dict.terms}</Link></li>
             <li><Link href={`/${lang || 'es'}/shipping-policy`} className="hover:text-brand-cyan transition-colors">{dict.shippingPolicy}</Link></li>
             <li><Link href={`/${lang || 'es'}/custom-policy`} className="hover:text-brand-cyan transition-colors">{lang === 'en' ? 'Custom Order Policy' : 'Política de Trabajos Custom'}</Link></li>
-            <li><Link href={`/${lang || 'es'}/faq`} className="hover:text-brand-cyan transition-colors">FAQ / Preguntas Frecuentes</Link></li>
+            <li><Link href={`/${lang || 'es'}/faq`} className="hover:text-brand-cyan transition-colors">{lang === 'en' ? 'FAQ' : 'FAQ / Preguntas Frecuentes'}</Link></li>
           </ul>
         </div>
 

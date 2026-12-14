@@ -3,19 +3,16 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, ShoppingBag, Eye, Star, Clock, CheckCircle } from 'lucide-react';
+import { ShoppingBag, Eye, Star, Clock } from 'lucide-react';
 import { Product } from '@/types';
 import { Locale } from '@/lib/i18n';
 import { useCart } from '@/lib/cart-store';
-import { useWishlist } from '@/lib/wishlist-store';
 import { QuickViewModal } from './QuickViewModal';
 
 export function ProductCard({ product, lang }: { product: Product; lang: Locale }) {
   const { addItem } = useCart();
-  const { toggleWishlist, isInWishlist } = useWishlist();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
 
-  const isFavorite = isInWishlist(product.id);
   const primaryImg = product.images?.find((i) => i.is_primary)?.url || product.images?.[0]?.url || '/images/product-placeholder.svg';
 
 
@@ -51,33 +48,11 @@ export function ProductCard({ product, lang }: { product: Product; lang: Locale 
               </span>
             )}
 
-            {product.status === 'READY_TO_SHIP' && (
-              <span className="bg-brand-cyan text-slate-950 text-[10px] font-black uppercase px-2 py-0.5 rounded-full shadow flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" />
-                {lang === 'es' ? 'LISTO ENVÍO' : 'READY TO SHIP'}
-              </span>
-            )}
-
-            {product.status === 'MADE_TO_ORDER' && (
               <span className="bg-purple-500 text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full shadow flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 {lang === 'es' ? 'BAJO PEDIDO' : 'MADE TO ORDER'}
               </span>
-            )}
           </div>
-
-          {/* Wishlist Heart Button */}
-          <button
-            onClick={() => toggleWishlist(product.id)}
-            className={`absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md border transition-all z-10 ${
-              isFavorite
-                ? 'bg-brand-orange text-slate-950 border-brand-orange shadow-orange-glow'
-                : 'bg-slate-950/60 text-slate-300 border-white/10 hover:text-brand-orange hover:bg-slate-950'
-            }`}
-            aria-label="Agregar a Favoritos"
-          >
-            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-slate-950' : ''}`} />
-          </button>
 
           {/* Quick View Button on Hover */}
           <button
@@ -119,9 +94,9 @@ export function ProductCard({ product, lang }: { product: Product; lang: Locale 
             </div>
 
             <button
-              onClick={() => addItem(product, product.variants?.[0], 1)}
+              onClick={() => product.is_customizable || product.variants?.length !== 1 ? setQuickViewOpen(true) : addItem(product, product.variants[0], 1)}
               className="bg-brand-cyan/10 border border-brand-cyan/30 hover:bg-brand-cyan hover:text-slate-950 text-brand-cyan p-2 rounded-xl transition-all shadow-sm active:scale-95"
-              aria-label="Agregar al carrito"
+              aria-label={lang === 'en' ? 'Add to cart' : 'Agregar al carrito'}
             >
               <ShoppingBag className="w-4 h-4" />
             </button>

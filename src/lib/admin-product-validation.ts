@@ -16,7 +16,7 @@ const productSchema = z.object({
   material: z.string().trim().min(1).max(80).catch('PLA'),
   color: z.string().trim().min(1).max(100).catch('Estándar'),
   size: z.string().trim().min(1).max(100).catch('Estándar'),
-  status: z.enum(['AVAILABLE', 'READY_TO_SHIP', 'MADE_TO_ORDER', 'LOW_STOCK', 'OUT_OF_STOCK', 'PRE_ORDER', 'COMING_SOON']).catch('AVAILABLE'),
+  status: z.enum(['AVAILABLE', 'READY_TO_SHIP', 'MADE_TO_ORDER', 'LOW_STOCK', 'OUT_OF_STOCK', 'PRE_ORDER', 'COMING_SOON']).catch('MADE_TO_ORDER'),
   dimensions_cm: z.string().trim().max(100).optional().catch(undefined),
   weight_grams: z.coerce.number().int().min(0).max(1_000_000).catch(100),
   lead_time_days: z.coerce.number().int().min(0).max(365).catch(3),
