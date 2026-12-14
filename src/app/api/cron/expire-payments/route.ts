@@ -1,3 +1,4 @@
+import { purgeExpiredUploads } from '@/lib/quote-photo-server';
 import { NextRequest, NextResponse } from 'next/server';
 import { applyPaymentAction, claimExpiredPaymentOrders, paymentDatabase, releaseOrderInventory } from '@/lib/payment-db';
 import { deliverOrderAlert } from '@/lib/order-alerts';
@@ -93,6 +94,7 @@ export async function GET(request: NextRequest) {
   let alertsAccepted = 0;
   if (process.env.VERCEL_ENV === 'production') {
     const db = paymentDatabase();
+    if (Date.now() < deadline) await purgeExpiredUploads(db).catch(()=>console.error("quote-photo: cleanup failed"));
     while (Date.now() < deadline && alertsAccepted < 20) {
       const result = await deliverOrderAlert(db, null);
       if (result !== 'accepted') break;

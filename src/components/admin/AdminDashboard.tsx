@@ -3,6 +3,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { label } from '@/lib/order-label';
+import { QuotePhoto } from './QuotePhoto';
 import { Orders } from './Orders';
 const visible = (p: AdminProduct) =>
   !p.archived_at && !['COMING_SOON', 'OUT_OF_STOCK'].includes(p.status) && p.variants?.some((v) => v.active);
@@ -1099,6 +1100,7 @@ export function AdminDashboard({ lang }: { lang: string }) {
                     <span className="text-brand-orange">{label(quote.status)}</span>
                   </div>
                   <p className="mt-1 text-sm">{quote.project_name}</p>
+                  {!!quote.files?.length && <span className="text-xs text-brand-cyan">Foto adjunta</span>}
                   <p className="text-xs text-slate-400">
                     {quote.customer_name} · {quote.quantity} unidad(es)
                   </p>
@@ -1210,6 +1212,7 @@ function QuoteEditor({ quote, onSaved }: { quote: AdminQuote; onSaved: (quote: A
         </p>
       </div>
       <div className="rounded-xl bg-brand-dark p-4 text-sm whitespace-pre-wrap">{quote.description}</div>
+      {!!quote.files?.length && <QuotePhoto key={quote.id} id={quote.id} file={quote.files[0]} />}
       <label className={labelClass}>
         Estado
         <select
