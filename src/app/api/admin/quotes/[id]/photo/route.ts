@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import sharp from 'sharp';
 import { requireAdmin, getAdminDatabase, adminErrorResponse } from '@/lib/admin-auth';
 import { photoBucket, savedPhoto } from '@/lib/quote-photo';
 import { digest } from '@/lib/quote-photo-server';
@@ -22,19 +21,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     if (bytes.length !== file.data.size || digest(bytes) !== file.data.sha256)
       throw Error('Photo integrity check failed');
     const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-    if (request.nextUrl.searchParams.get('preview') === '1') {
-      const preview = await sharp(bytes)
-        .rotate()
-        .resize(900, 900, { fit: 'inside', withoutEnlargement: true })
-        .jpeg({ quality: 85 })
-        .toBuffer();
-      return new Response(new Uint8Array(preview), { headers: { ...headers, 'Content-Type': 'image/jpeg' } });
-    }
+    const preview = request.nextUrl.searchParams.get('preview') === '1';
     return new Response(data.stream(), {
       headers: {
         ...headers,
         'Content-Type': file.data.type,
-        'Content-Disposition': 'attachment',
+        'Content-Disposition': preview ? 'inline' : 'attachment',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
         'X-Photo-SHA256': file.data.sha256,
       },
     });

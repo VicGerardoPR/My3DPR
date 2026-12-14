@@ -40,7 +40,7 @@ describe('private quote originals', () => {
     expect(requireAdmin).toHaveBeenCalledWith(expect.anything(), 'manage_quotes');
     expect(getAdminDatabase).not.toHaveBeenCalled();
   });
-  it('streams the stored bytes for download and renders a separate preview', async () => {
+  it('streams the stored bytes for download and offers an inline preview', async () => {
     const download = vi.fn().mockResolvedValue({ data: new Blob([new Uint8Array(bytes)]) });
     const db = {
       from: () => ({
@@ -57,6 +57,7 @@ describe('private quote originals', () => {
     expect(download).toHaveBeenCalledWith('originals/' + input.key);
     const preview = await GET(new NextRequest('https://example.org/photo?preview=1'), ctx);
     expect(preview.status).toBe(200);
-    expect(Buffer.from(await preview.arrayBuffer()).equals(bytes)).toBe(false);
+    expect(preview.headers.get('Content-Disposition')).toBe('inline');
+    expect(Buffer.from(await preview.arrayBuffer()).equals(bytes)).toBe(true);
   });
 });

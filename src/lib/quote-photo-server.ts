@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
-import sharp from 'sharp';
+import { imageSize } from 'image-size';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { photoBucket, type SavedPhoto } from './quote-photo';
 
@@ -8,12 +8,15 @@ type Input = Omit<SavedPhoto, 'width' | 'height'>;
 export const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 export async function validatePhoto(bytes: Buffer, input: Input): Promise<SavedPhoto> {
   if (bytes.length !== input.size || digest(bytes) !== input.sha256) throw Error('Mismatch');
-  const image = sharp(bytes, { limitInputPixels: 65_000_000, failOn: 'warning' });
-  const meta = await image.metadata();
-  if ('image/' + meta.format !== input.type || (meta.pages ?? 1) > 1 || !meta.width || !meta.height)
+  const meta = imageSize(bytes);
+  const complete =
+    input.type === 'image/jpeg'
+      ? meta.type === 'jpg' && bytes.lastIndexOf(Buffer.from([0xff, 0xd9])) > 2
+      : input.type === 'image/png'
+        ? meta.type === 'png' && bytes.subarray(-8).toString('hex') === '49454e44ae426082'
+        : meta.type === 'webp' && bytes.readUInt32LE(4) + 8 === bytes.length;
+  if (!complete || !meta.width || !meta.height || meta.width * meta.height > 65_000_000)
     throw Error('Unsupported image');
-  // Decode to catch truncated files. The preview is discarded, never written over the source.
-  await image.resize(64, 64, { fit: 'inside' }).jpeg().toBuffer();
   return { ...input, width: meta.width, height: meta.height };
 }
 
