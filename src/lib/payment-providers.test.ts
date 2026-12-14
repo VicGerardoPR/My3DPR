@@ -34,6 +34,15 @@ describe('provider configuration and payloads', () => {
       .toMatchObject({ method: 'STRIPE', environment: 'test' });
   });
 
+  it('accepts restricted Checkout keys only for the matching environment', () => {
+    const live = { VERCEL_ENV: 'production', STRIPE_ENVIRONMENT: 'live', STRIPE_WEBHOOK_SECRET: 'whsec_fixture' };
+    const config = (key: string) => assertProviderConfigured('STRIPE', { ...live, STRIPE_SECRET_KEY: key });
+    expect(config('rk_live_fixture')).toMatchObject({ environment: 'live' });
+    expect(() => config('rk_test_fixture')).toThrow();
+    expect(() => config('pk_live_fixture')).toThrow();
+    expect(() => assertProviderConfigured('STRIPE', { ...live, VERCEL_ENV: 'preview', STRIPE_SECRET_KEY: 'rk_live_fixture' })).toThrow();
+  });
+
   it('requires both PayPal credentials and an explicit environment', () => {
     expect(() => assertProviderConfigured('PAYPAL', { PAYPAL_CLIENT_ID: 'id', PAYPAL_CLIENT_SECRET: 'secret', PAYPAL_WEBHOOK_ID: 'hook' })).toThrow(/environment/i);
     expect(assertProviderConfigured('PAYPAL', { PAYPAL_CLIENT_ID: 'id', PAYPAL_CLIENT_SECRET: 'secret', PAYPAL_ENVIRONMENT: 'sandbox', PAYPAL_WEBHOOK_ID: 'hook' }))

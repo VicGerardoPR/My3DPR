@@ -25,7 +25,7 @@ export function assertProviderConfigured(method: PaymentMethod, env: Environment
       throw new Error('Stripe live mode requires production and test mode requires a non-production deployment.');
     }
     if (!env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_') ||
-        !env.STRIPE_SECRET_KEY.startsWith(`sk_${environment}_`)) {
+        !(env.STRIPE_SECRET_KEY.startsWith(`sk_${environment}_`) || env.STRIPE_SECRET_KEY.startsWith(`rk_${environment}_`))) {
       throw new Error('Stripe credentials must match the selected test or live environment.');
     }
     return { method, environment, secretKey: env.STRIPE_SECRET_KEY, webhookSecret: env.STRIPE_WEBHOOK_SECRET } as const;
