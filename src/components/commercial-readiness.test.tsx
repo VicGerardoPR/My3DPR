@@ -16,7 +16,8 @@ describe('commercially accurate storefront', () => {
     const { container } = render(<Footer lang={lang} />);
     expect(container.textContent).not.toMatch(/paypal|stripe|newsletter|100%|weekly|cada semana|USPS|garantía|guarantee/i);
     expect(container.querySelector('form[action="/api/newsletter"]')).toBeNull();
-    expect(screen.getByRole('link', { name: 'victor.rivera@arcanointelligence.com' }).getAttribute('href')).toBe('mailto:victor.rivera@arcanointelligence.com');
+    expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(container.innerHTML).not.toMatch(/arcanointelligence/i);
     expect(container.querySelector('a[href="https://facebook.com"]')).toBeNull();
     expect(screen.getByRole('link', { name: /Instagram/ })).toBeTruthy();
     expect(dictionaries[lang].sections.customBannerSubtitle).not.toMatch(/24h/);

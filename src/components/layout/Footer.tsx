@@ -7,7 +7,7 @@ import { getDictionary, Locale } from '@/lib/i18n';
 
 export function Footer({ lang }: { lang: Locale }) {
   const dict = getDictionary(lang).footer;
-  const businessEmail = process.env.NEXT_PUBLIC_BUSINESS_EMAIL || 'victor.rivera@arcanointelligence.com';
+  const businessEmail = process.env.NEXT_PUBLIC_BUSINESS_EMAIL?.trim();
 
   return (
     <footer className="bg-brand-dark border-t border-brand-dark-border text-slate-400 text-sm">
@@ -67,10 +67,10 @@ export function Footer({ lang }: { lang: Locale }) {
               <MapPin className="w-4 h-4 text-brand-cyan" />
               <span>Puerto Rico</span>
             </div>
-            <div className="flex items-center gap-2">
+            {businessEmail && <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-brand-cyan" />
               <a href={`mailto:${businessEmail}`} className="break-all hover:text-brand-cyan">{businessEmail}</a>
-            </div>
+            </div>}
           </div>
 
           <div className="flex items-center gap-3 pt-2">
